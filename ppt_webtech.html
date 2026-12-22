@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI PR & KOL Strategist — Presentasi Web Technology 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #0a101d;
+      --bg-surface: rgba(17, 25, 42, 0.86);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --tekno-red: #dc2626;
+      --tekno-red-glow: rgba(220, 38, 38, 0.35);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-navy);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    /* Ambient Tech Grid Background */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(220, 38, 38, 0.18), transparent 42%),
+        radial-gradient(circle at 86% 82%, rgba(16, 185, 129, 0.14), transparent 44%),
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06), transparent 60%),
+        linear-gradient(145deg, #070c17 0%, #0f172a 55%, #090e1a 100%);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+    }
+
+    /* Top Progress Bar */
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 100;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--tekno-red), #f97316, var(--emerald));
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px var(--tekno-red-glow);
+    }
+
+    /* Top Bar HUD */
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 32px;
+      right: 32px;
+      z-index: 90;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+    .brand-logo {
+      background: var(--tekno-red);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Slide Viewport & Track */
+    .viewport {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100vh;
+      padding: 72px 64px 86px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide-inner {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      opacity: 0.22;
+      transform: translateX(52px) scale(0.98);
+      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active .slide-inner {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    /* Slide Top Row (Eyebrow + Speaker Badge) */
+    .slide-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(220, 38, 38, 0.38);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .speaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+    .speaker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Headings */
+    h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: clamp(1.65rem, 2.7vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .accent-red { color: #f87171; }
+    .accent-green { color: #34d399; }
+    .accent-cyan { color: var(--cyan); }
+    .accent-amber { color: var(--amber); }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .card.red-top { border-top: 3px solid var(--tekno-red); }
+    .card.green-top { border-top: 3px solid var(--emerald); }
+    .card.cyan-top { border-top: 3px solid var(--cyan); }
+    .card.amber-top { border-top: 3px solid var(--amber); }
+
+    .card p, .card li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .card strong { color: var(--text-main); }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #7dd3fc;
+    }
+
+    /* Team Grid */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .member-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--tekno-red);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .member-role { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .nim-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Architecture Flow Diagram */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .arch-node {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 14px;
+      position: relative;
+    }
+    .arch-step {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    th {
+      background: rgba(220, 38, 38, 0.14);
+      color: #fecaca;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Metric KPI Boxes */
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 6px 0;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--emerald);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+    .tag.live {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 14px 26px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--tekno-red), #b91c1c);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.98rem;
+      box-shadow: 0 12px 30px var(--tekno-red-glow);
+      transition: transform 0.2s ease;
+    }
+    .cta-btn:hover { transform: translateY(-2px); }
+
+    /* Bottom Navigation HUD */
+    .hud-bottom {
+      position: fixed;
+      bottom: 18px;
+      left: 32px;
+      right: 32px;
+      z-index: 95;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hint { font-size: 0.78rem; color: var(--text-muted); }
+
+    .dots { display: flex; gap: 8px; align-items: center; }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      cursor: pointer;
+      transition: all 0.32s ease;
+    }
+    .dot.active {
+      width: 28px;
+      background: var(--tekno-red);
+      box-shadow: 0 0 10px var(--tekno-red-glow);
+    }
+
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: rgba(220, 38, 38, 0.22);
+      border-color: var(--tekno-red);
+    }
+    .counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #fca5a5;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .slide { padding: 64px 22px 76px; overflow-y: auto; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .team-grid, .arch-flow { grid-template-columns: 1fr; }
+      .hint { display: none; }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body, .viewport { overflow: visible !important; height: auto !important; }
+      .hud-top, .hud-bottom, .progress-wrap { display: none !important; }
+      .track { display: block !important; transform: none !important; }
+      .slide {
+        width: 100vw !important;
+        height: 100vh !important;
+        page-break-after: always;
+        break-after: page;
+        background: #0a101d !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide-inner { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+
+  <header class="hud-top">
+    <div class="brand-pill">
+      <span class="brand-logo">TEKNOTOOLS</span>
+      <span>AI PR & KOL Strategist — Audit Krisis & Kampanye</span>
+    </div>
+    <div>TIF61303 • Web Technology 1 [S] • Final 100%</div>
+  </header>
+
+  <main class="viewport">
+    <div class="track" id="track">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide active">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">Final Project 100% • IBI Kwik Kian Gie • 2026/2027</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembuka: Muhammad Farrel Haidar</span>
+          </div>
+          <h1>AI PR & KOL Strategist</h1>
+          <h2 style="font-size: 1.4rem; font-weight: 500; color: #cbd5e1; margin-bottom: 14px;">
+            Audit Krisis & Kampanye Berbasis Web <span class="accent-red">(HTML5 • Bootstrap/CSS • PHP • SQL • Cloud AI)</span>
+          </h2>
+          <p class="lead">
+            Platform analitik opini publik real-time dari Berita Indonesia, YouTube, Instagram, dan ulasan VoC menjadi skor <strong>PR Crisis Index (0–100)</strong>, matriks <strong>Coombs SCCT</strong>, daftar <strong>Kreator KOL</strong>, dan <strong>Simulator Budget AI</strong>.
+          </p>
+
+          <div class="team-grid">
+            <div class="member-card">
+              <div><strong>1. Muhammad Farrel Haidar</strong><div class="member-role">Lead Full-Stack, AI Engine & Live Demo</div></div>
+              <span class="nim-badge">54240178</span>
+            </div>
+            <div class="member-card">
+              <div><strong>2. Immanuel Valentino</strong><div class="member-role">Back End PHP Gateway & Database SQL</div></div>
+              <span class="nim-badge">58240170</span>
+            </div>
+            <div class="member-card">
+              <div><strong>3. Delfin Permata Putra</strong><div class="member-role">Front End HTML5, Responsive UI & UX</div></div>
+              <span class="nim-badge">58240130</span>
+            </div>
+            <div class="member-card">
+              <div><strong>4. Rafael Sahat S</strong><div class="member-role">Analitik ABSA/SCCT, Budget & QA Testing</div></div>
+              <span class="nim-badge">55240171</span>
+            </div>
+          </div>
+
+          <div class="tag-row">
+            <span class="tag live">● Live: teknotama.com/teknotools/id/strategi-pr-kol-ai/</span>
+            <span class="tag">GitHub: Farrel4411l/Social-media-sentiment-analysist-and-KOL-specialist</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: MASALAH & SOLUSI -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">01 • Latar Belakang & Nilai Solusi</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 1: Muhammad Farrel Haidar</span>
+          </div>
+          <h2>Mengapa Brand Butuh Audit PR & KOL Otomatis?</h2>
+          <div class="grid-2">
+            <div class="card red-top">
+              <h3>Permasalahan di Industri Saat Ini</h3>
+              <ul>
+                <li><strong>Pemantauan Manual Lambat:</strong> Riset berita, komentar YouTube, dan Instagram secara manual memakan waktu berjam-jam saat krisis meledak.</li>
+                <li><strong>Keputusan Tanpa Skor Terukur:</strong> Tim PR sulit mengukur seberapa parah sebuah isu (apakah sekadar <em>noise</em> atau krisis reputasi serius).</li>
+                <li><strong>Alokasi Budget KOL Spekulatif:</strong> Pemilihan kreator dan pembagian dana kampanye sering tidak terkalibrasi terhadap niche dan sentimen pasar.</li>
+              </ul>
+            </div>
+            <div class="card green-top">
+              <h3>Solusi Website AI PR & KOL Strategist</h3>
+              <ul>
+                <li><strong>Audit Multi-Sumber Instan:</strong> Menarik data nyata dari Google News ID, YouTube Indonesia, Instagram (Apify), dan NewsAPI dalam sekali klik.</li>
+                <li><strong>Standar Ilmiah Coombs SCCT:</strong> Mengonversi sentimen & ABSA 5 dimensi langsung menjadi brief komunikasi krisis siap pakai.</li>
+                <li><strong>Instant Web Access & Privacy-First:</strong> Berjalan langsung di browser tanpa instalasi, melalui gateway PHP terenkripsi tanpa menyimpan input sensitif pengguna.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: ARSITEKTUR SISTEM END-TO-END -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">02 • Arsitektur Sistem</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 1: Muhammad Farrel Haidar</span>
+          </div>
+          <h2>Alur Kerja End-to-End (Web Client → PHP → Cloud AI)</h2>
+          <div class="arch-flow">
+            <div class="arch-node">
+              <div class="arch-step">01 • FRONT END</div>
+              <h3>HTML5 & UI Grid</h3>
+              <p>Form 3 Mode Input, Theme Dark/Light, Bilingual ID/EN, dan Dashboard 5 Tab interaktif.</p>
+            </div>
+            <div class="arch-node" style="border-color: rgba(220,38,38,0.45);">
+              <div class="arch-step" style="color:#f87171;">02 • BACK END PHP</div>
+              <h3>PHP Gateway</h3>
+              <p>Validasi input, kontrol cache (<em>Bypass cache</em>), enkripsi & proxy cURL ke server analitik.</p>
+            </div>
+            <div class="arch-node">
+              <div class="arch-step">03 • LIVE SCRAPER</div>
+              <h3>Multi-Source Data</h3>
+              <p><code>social_scraper.py</code> menarik Google News ID, YouTube ID, Instagram (Apify), & NewsAPI.</p>
+            </div>
+            <div class="arch-node" style="border-color: rgba(16,185,129,0.45);">
+              <div class="arch-step" style="color:#34d399;">04 • SQL & ML/RAG</div>
+              <h3>Cloud Run Engine</h3>
+              <p><code>sentiment_engine</code>, <code>budget_model.joblib</code>, & RAG berbasis <code>chroma.sqlite3</code>.</p>
+            </div>
+            <div class="arch-node">
+              <div class="arch-step">05 • OUTPUT</div>
+              <h3>Dossier Strategis</h3>
+              <p>JSON terstruktur dirender ke gauge Crisis Index, ABSA, SCCT, Roster KOL, & Export.</p>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">Server Web: TeknoTools PHP (teknotama.com)</span>
+            <span class="tag">Compute Region: Google Cloud Run (asia-southeast2)</span>
+            <span class="tag">LLM Layer: Gemini AI (+ Opsi BYOK API Key Pribadi)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: BACK END PHP GATEWAY -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">03 • Kriteria Back End (PHP)</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 2: Immanuel Valentino</span>
+          </div>
+          <h2>Peran Back End PHP Gateway & Keamanan API</h2>
+          <div class="grid-2">
+            <div class="card red-top">
+              <h3>Mengapa Menggunakan PHP Gateway?</h3>
+              <ul>
+                <li><strong>Proteksi Kredensial & Anti-CORS:</strong> Kredensial layanan internal dan alamat endpoint Cloud Run tersembunyi di sisi server PHP, tidak terekspos di <em>Inspect Element</em> browser.</li>
+                <li><strong>Sanitasi & Validasi Request:</strong> Memastikan parameter <code>brand</code>, <code>niche</code>, <code>budget_idr</code>, mode input, dan teks VoC bersih sebelum diteruskan.</li>
+                <li><strong>Routing Dwibahasa & Caching:</strong> Mengatur rute <code>/id/</code> dan <code>/en/</code> serta mendukung parameter <code>Bypass cache</code> untuk memaksa <em>Fresh Live Audit</em>.</li>
+              </ul>
+            </div>
+            <div class="card cyan-top">
+              <h3>Transparansi Privasi (Privacy-by-Design)</h3>
+              <ul>
+                <li><strong>Input Tidak Disimpan Permanen:</strong> Kata kunci riset, teks Paste VoC, maupun Gemini API Key pribadi pengguna hanya diproses <em>in-transit</em> terenkripsi.</li>
+                <li><strong>Integrasi Modular Repositori:</strong> Endpoint PHP berkomunikasi mulus dengan FastAPI (<code>api/main.py</code>) yang mengorkestrasi scraper, ML regressor, dan RAG.</li>
+                <li><strong>Error Handling Stabil:</strong> Menangani timeout scraper eksternal secara aman sehingga UI tetap responsif.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: DATABASE SQL -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">04 • Kriteria Database SQL</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 2: Immanuel Valentino</span>
+          </div>
+          <h2>Arsitektur Basis Data SQL (SQLite RAG & Skema Relasional)</h2>
+          <div class="grid-2">
+            <div class="card green-top">
+              <h3>1. Embedded SQLite Aktif di Mesin RAG</h3>
+              <p style="margin-bottom: 10px;">Pada repositori produksi (<code>data/chroma_db/chroma.sqlite3</code>), mesin SQLite menyimpan metadata koleksi pengetahuan PR, kerangka teori SCCT, dan pemetaan indeks vektor untuk modul <code>rag/vectorstore.py</code>.</p>
+              <ul>
+                <li>Mendukung pencarian semantik cepat tanpa latensi server database terpisah.</li>
+                <li>Terintegrasi langsung dengan <code>rag/orchestrator.py</code> untuk mencegah halusinasi brief strategis.</li>
+              </ul>
+            </div>
+            <div>
+              <table>
+                <thead>
+                  <tr><th>Tabel Relasional SQL</th><th>Atribut Kunci & Fungsi</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>preset_cases</code></td><td><code>case_id (PK)</code>, brand, niche, budget default & sampel studi kasus preset.</td></tr>
+                  <tr><td><code>kol_directory</code></td><td><code>kol_id (PK)</code>, nama kreator, platform, niche, tier, estimasi rate IDR.</td></tr>
+                  <tr><td><code>audit_cache</code></td><td><code>cache_key (PK)</code>, query_hash, crisis_score, payload_json, <code>expires_at</code>.</td></tr>
+                  <tr><td><code>scct_playbook</code></td><td><code>strategy_id (PK)</code>, rentang skor 0–100, klaster Coombs, aksi respons.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: FRONT END HTML & RESPONSIVE UI -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">05 • Kriteria Front End (HTML & Framework UI)</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 3: Delfin Permata Putra</span>
+          </div>
+          <h2>Desain Front End HTML5 & Komponen Responsif</h2>
+          <div class="grid-3">
+            <div class="card cyan-top">
+              <h3>3 Mode Input Fleksibel</h3>
+              <ul>
+                <li><strong>Live Multi-Source:</strong> Audit langsung dari berita & medsos real-time.</li>
+                <li><strong>Studi Kasus Preset:</strong> Uji instan dengan contoh cepat (<em>Tolak Angin, Oreo, Ferrari, Gojek, Skintific</em>).</li>
+                <li><strong>Paste Data VoC:</strong> Analisis teks ulasan/komentar internal milik pengguna sendiri.</li>
+              </ul>
+            </div>
+            <div class="card red-top">
+              <h3>Sistem Grid & Komponen UI</h3>
+              <ul>
+                <li><strong>Layout Responsif:</strong> Mengadopsi pola grid multi-kolom, card metrics, form controls, badge status, dan tab navigation ala Bootstrap.</li>
+                <li><strong>Dark / Light Mode:</strong> Tombol pengalih tema instan untuk kenyamanan baca data panjang.</li>
+                <li><strong>Bilingual (ID / EN):</strong> Pergantian bahasa antarmuka penuh di header navigasi.</li>
+              </ul>
+            </div>
+            <div class="card green-top">
+              <h3>Interaktivitas & UX</h3>
+              <ul>
+                <li><strong>Opsi Lanjutan (Collapsible):</strong> Panel tersembunyi untuk input Gemini API Key pribadi opsional.</li>
+                <li><strong>Status Indicator Live:</strong> Badge <em>"Cloud AI & Scraper Siap"</em> memberi umpan balik kesiapan server.</li>
+                <li><strong>Zero-Reload Tabs:</strong> Perpindahan 5 tab hasil analisis berlangsung mulus di sisi klien.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 5 MODUL TAB UTAMA -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">06 • Fitur & Fungsionalitas Website</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 3: Delfin Permata Putra</span>
+          </div>
+          <h2>5 Modul Dashboard Strategis dalam Satu Halaman</h2>
+          <div class="grid-5">
+            <div class="card red-top">
+              <div class="arch-step" style="color:#f87171;">TAB 01</div>
+              <h3>Brand Health</h3>
+              <p>Gauge <strong>PR Crisis Index (0–100)</strong>, Sentimen Agregat, Skor Polaritas, Emosi Dominan, <strong>ABSA 5 Dimensi</strong>, & Evidence Feed.</p>
+            </div>
+            <div class="card amber-top">
+              <div class="arch-step" style="color:var(--amber);">TAB 02</div>
+              <h3>SCCT Matrix</h3>
+              <p>Brief eksekutif dan matriks respons komunikasi krisis berdasarkan teori <strong>Coombs SCCT</strong> (Deny, Diminish, Rebuild, Bolster).</p>
+            </div>
+            <div class="card cyan-top">
+              <div class="arch-step">TAB 03</div>
+              <h3>Roster KOL</h3>
+              <p>Rekomendasi daftar kreator aktif yang terpetakan otomatis ke sektor industri/niche brand target.</p>
+            </div>
+            <div class="card green-top">
+              <div class="arch-step" style="color:#34d399;">TAB 04</div>
+              <h3>Budget AI</h3>
+              <p>Simulasi alokasi anggaran awal (IDR) menggunakan model <code>budget_model.joblib</code> untuk komposisi tier KOL optimal.</p>
+            </div>
+            <div class="card">
+              <div class="arch-step" style="color:#cbd5e1;">TAB 05</div>
+              <h3>Export Dossier</h3>
+              <p>Kompilasi seluruh temuan audit, bukti opini publik, dan rencana kampanye menjadi laporan siap pakai.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: HASIL AUDIT LIVE (STUDI KASUS) -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">07 • Hasil Implementasi & Analitik Nyata</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 4: Rafael Sahat S</span>
+          </div>
+          <h2>Studi Kasus Fresh Live Audit: Topik "soju" (Budget Rp 50 Juta)</h2>
+          <div class="grid-4">
+            <div class="card green-top">
+              <h3>PR Crisis Index</h3>
+              <div class="kpi-val accent-green">1 / 100</div>
+              <p><strong>LOW RISK</strong> (Normal Operational Noise)</p>
+            </div>
+            <div class="card cyan-top">
+              <h3>Sentimen & Polaritas</h3>
+              <div class="kpi-val accent-cyan">+0.18</div>
+              <p><strong>POSITIVE</strong> • Emosi: <em>Trust & Confidence</em></p>
+            </div>
+            <div class="card amber-top">
+              <h3>Data Real-Time</h3>
+              <div class="kpi-val accent-amber">21 Item</div>
+              <p>G-News: 6 • YT: 6 • IG (Apify): 5 • NewsAPI: 4</p>
+            </div>
+            <div class="card">
+              <h3>Distribusi Opini</h3>
+              <div class="kpi-val" style="font-size:1.35rem;">38.1% Pos / 57.1% Net</div>
+              <div class="bar-track"><div class="bar-fill" style="width:38.1%;"></div></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 16px;">
+            <h3>Aspect-Based Sentiment Analysis (ABSA 5 Dimensi)</h3>
+            <div class="grid-5" style="margin-top: 10px;">
+              <div><strong>Product & Quality</strong><div class="accent-green">+1.00 Positive</div><div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div></div>
+              <div><strong>Pricing & Value</strong><div class="accent-green">+1.00 Positive</div><div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div></div>
+              <div><strong>Customer Support</strong><div style="color:var(--text-muted);">+0.00 Not Mentioned</div><div class="bar-track"><div class="bar-fill" style="width:0%;"></div></div></div>
+              <div><strong>Platform UX</strong><div style="color:var(--text-muted);">+0.00 Not Mentioned</div><div class="bar-track"><div class="bar-fill" style="width:0%;"></div></div></div>
+              <div><strong>Ethics & Trust</strong><div style="color:var(--text-muted);">Terpantau Aman</div><div class="bar-track"><div class="bar-fill" style="width:45%; background:var(--cyan);"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: BLACK-BOX TESTING -->
+      <section class="slide">
+        <div class="slide-inner">
+          <div class="slide-meta">
+            <span class="eyebrow">08 • Pengujian Fungsional (Black-Box Testing)</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Pembicara 4: Rafael Sahat S</span>
+          </div>
+          <h2>Validasi Sistem & Kesiapan Produksi</h2>
+          <table>
+            <thead>
+              <tr><th>Kode</th><th>Modul Uji</th><th>Skenario Pengujian</th><th>Hasil Validasi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>TC-01</strong></td><td>Form & 3 Mode Input</td><td>Pindah Live Multi-Source / Preset / Paste VoC & klik contoh cepat</td><td><span class="accent-green">● Valid</span></td></tr>
+              <tr><td><strong>TC-02</strong></td><td>PHP Gateway → Cloud Run</td><td>Kirim kueri <code>soju</code> & budget Rp 50.000.000 melalui proxy PHP</td><td><span class="accent-green">● Valid (21 Item)</span></td></tr>
+              <tr><td><strong>TC-03</strong></td><td>Crisis Index & ABSA</td><td>Verifikasi gauge skor 0–100, polaritas, emosi, & 5 dimensi ABSA</td><td><span class="accent-green">● Valid</span></td></tr>
+              <tr><td><strong>TC-04</strong></td><td>Navigasi 5 Tab Strategi</td><td>Render dinamis SCCT Matrix, Roster KOL, Simulator Budget, Export</td><td><span class="accent-green">● Valid</span></td></tr>
+              <tr><td><strong>TC-05</strong></td><td>Cache & BYOK API Key</td><td>Uji checkbox <em>Bypass cache</em> & opsi Gemini API Key pribadi</td><td><span class="accent-green">● Valid</span></td></tr>
+              <tr><td><strong>TC-06</strong></td><td>Responsive, Theme & ID/EN</td><td>Uji layar mobile/desktop, toggle Dark/Light mode, dan bahasa ID/EN</td><td><span class="accent-green">● Valid</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: LIVE DEMO & PENUTUP -->
+      <section class="slide">
+        <div class="slide-inner" style="text-align: center;">
+          <div class="slide-meta" style="justify-content: center;">
+            <span class="eyebrow">09 • Live Demo & Penutup</span>
+            <span class="speaker-badge"><span class="speaker-dot"></span> Live Demo Bersama: Seluruh Tim</span>
+          </div>
+          <h1>Demonstrasi Live Website</h1>
+          <p class="lead" style="margin: 0 auto 16px;">
+            Sekarang kami akan menjalankan website secara langsung untuk mendemonstrasikan 3 mode input, proses audit multi-sumber via PHP Gateway, serta seluruh 5 tab analitik strategis.
+          </p>
+
+          <a class="cta-btn" href="https://teknotama.com/teknotools/id/strategi-pr-kol-ai/" target="_blank" rel="noopener">
+            ▶ Buka Live Website: teknotama.com/teknotools/id/strategi-pr-kol-ai/
+          </a>
+
+          <div class="card" style="max-width: 780px; margin: 28px auto 0;">
+            <h3 style="justify-content: center;">Terima Kasih — TIF61303 Web Technology 1 [S]</h3>
+            <p style="text-align: center;">
+              Muhammad Farrel Haidar (54240178) • Immanuel Valentino (58240170) • Delfin Permata Putra (58240130) • Rafael Sahat S (55240171)
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="hud-bottom">
+    <div class="hint">🖱️ Scroll mouse / tombol ← → untuk geser slide • [F] Fullscreen • [Ctrl+P] Export PDF</div>
+    <div class="dots" id="dots"></div>
+    <div class="controls">
+      <button class="btn" id="prevBtn">← Prev</button>
+      <span class="counter" id="counter">01 / 10</span>
+      <button class="btn" id="nextBtn">Next →</button>
+      <button class="btn" id="fsBtn">⛶ Fullscreen</button>
+    </div>
+  </footer>
+
+  <script>
+    const track = document.getElementById('track');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsWrap = document.getElementById('dots');
+    const progressBar = document.getElementById('progressBar');
+    const counter = document.getElementById('counter');
+
+    let current = 0;
+    let isLocked = false;
+    const total = slides.length;
+
+    slides.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'dot' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', `Slide ${idx + 1}`);
+      btn.addEventListener('click', () => goTo(idx));
+      dotsWrap.appendChild(btn);
+    });
+    const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+    function goTo(index) {
+      const next = Math.max(0, Math.min(total - 1, index));
+      if (next === current) return;
+      current = next;
+      track.style.transform = `translateX(-${current * 100}vw)`;
+
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      progressBar.style.width = `${((current + 1) / total) * 100}%`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    }
+
+    function step(dir) {
+      if (isLocked) return;
+      isLocked = true;
+      goTo(current + dir);
+      setTimeout(() => { isLocked = false; }, 620);
+    }
+
+    // Vertical scroll wheel -> Horizontal slide transition to the right
+    window.addEventListener('wheel', (e) => {
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 22) return;
+      e.preventDefault();
+      step(delta > 0 ? 1 : -1);
+    }, { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowDown', 'Space', 'PageDown'].includes(e.code)) {
+        e.preventDefault();
+        step(1);
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.code)) {
+        e.preventDefault();
+        step(-1);
+      } else if (e.code === 'Home') {
+        goTo(0);
+      } else if (e.code === 'End') {
+        goTo(total - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    let touchStartX = 0;
+    window.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+    window.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 45) step(diff > 0 ? 1 : -1);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => step(-1));
+    document.getElementById('nextBtn').addEventListener('click', () => step(1));
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+    document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
+  </script>
+</body>
+</html> 
